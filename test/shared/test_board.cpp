@@ -1,7 +1,9 @@
 #include <boost/test/unit_test.hpp>
 #include "../../src/shared/state/Board.h"
 #include <cstdio>
+#include <iostream>
 #include <memory>
+#include <sstream>
 #include "../../src/shared/state/L.h"
 
 using namespace state;
@@ -381,4 +383,20 @@ BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_File)
         }
     }
     BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Display_Masterplate)
+{
+    Board board;
+    auto& plateau = board.getPlayground();
+
+    plateau[6][1] = std::make_unique<L>();
+    BOOST_REQUIRE(board.insertPlate(0, 1));  // La tuile L devient la tuile libre
+
+    std::ostringstream sortie;
+    auto* ancien = std::cout.rdbuf(sortie.rdbuf());
+    board.displayMasterplate();
+    std::cout.rdbuf(ancien);
+
+    BOOST_CHECK(sortie.str() == "└");
 }
