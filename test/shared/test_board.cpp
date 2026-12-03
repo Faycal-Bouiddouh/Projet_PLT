@@ -322,3 +322,38 @@ BOOST_AUTO_TEST_CASE(Test_Board_Invalid_Insert_Changes_Nothing)
     }
     BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Fixed_Plates_Orientation)
+{
+    Board board;
+    const auto& plateau = board.getPlayground();
+
+    auto verifier = [&plateau](int i, int j, bool nord, bool est, bool sud, bool ouest) {
+        const auto& tuile = plateau[i][j];
+        BOOST_CHECK_MESSAGE(
+            tuile->getNorth() == nord && tuile->getEast() == est &&
+            tuile->getSouth() == sud && tuile->getWest() == ouest,
+            "Mauvaise orientation en (" << i << ", " << j << ")"
+        );
+    };
+
+    // Coins : ouverts vers l'intérieur du plateau
+    verifier(0, 0, false, true, true, false);
+    verifier(0, 6, false, false, true, true);
+    verifier(6, 0, true, true, false, false);
+    verifier(6, 6, true, false, false, true);
+
+    // Bords : fermés vers l'extérieur du plateau
+    for (int k : {2, 4}) {
+        verifier(0, k, false, true, true, true);
+        verifier(6, k, true, true, false, true);
+        verifier(k, 0, true, true, true, false);
+        verifier(k, 6, true, false, true, true);
+    }
+
+    // Centre : une orientation différente pour chaque tuile
+    verifier(2, 2, true, true, true, false);
+    verifier(2, 4, false, true, true, true);
+    verifier(4, 2, true, true, false, true);
+    verifier(4, 4, true, false, true, true);
+}
