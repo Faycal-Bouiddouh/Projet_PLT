@@ -1,5 +1,6 @@
 #include <boost/test/unit_test.hpp>
 #include "../../src/shared/state/Board.h"
+#include <cstdio>
 #include <memory>
 #include "../../src/shared/state/L.h"
 
@@ -234,4 +235,36 @@ BOOST_AUTO_TEST_CASE(Test_Board_Copy)
 
     BOOST_CHECK(copie.hasTreasureAt(2, 3, Treasure::GHOST));
     BOOST_CHECK(board.hasTreasureAt(2, 3, Treasure::DRAGON));
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Save_And_Load)
+{
+    const char* fichier = "test_board_save.json";
+    Board board;
+    Board charge;
+
+    board.save(fichier);
+    charge.load(fichier);
+    std::remove(fichier);
+
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            const auto& attendue = board.getPlayground()[i][j];
+            const auto& tuile = charge.getPlayground()[i][j];
+
+            BOOST_REQUIRE(tuile != nullptr);
+            BOOST_CHECK(tuile->getNorth() == attendue->getNorth());
+            BOOST_CHECK(tuile->getEast() == attendue->getEast());
+            BOOST_CHECK(tuile->getSouth() == attendue->getSouth());
+            BOOST_CHECK(tuile->getWest() == attendue->getWest());
+        }
+    }
+
+    const Plate libreAttendue = board.getMasterplate();
+    const Plate tuileLibre = charge.getMasterplate();
+
+    BOOST_CHECK(tuileLibre.getNorth() == libreAttendue.getNorth());
+    BOOST_CHECK(tuileLibre.getEast() == libreAttendue.getEast());
+    BOOST_CHECK(tuileLibre.getSouth() == libreAttendue.getSouth());
+    BOOST_CHECK(tuileLibre.getWest() == libreAttendue.getWest());
 }
