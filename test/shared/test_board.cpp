@@ -194,5 +194,18 @@ BOOST_AUTO_TEST_CASE(Test_Board_Corners_And_Spare_Start_Without_Treasure)
     }
 }
 
+BOOST_AUTO_TEST_CASE(Test_Board_findTreasure)
+{
+    Board board;
+    auto& plateau = board.getPlayground();
 
+    const auto position = board.findTreasure(Treasure::DRAGON);
+    BOOST_CHECK(board.hasTreasureAt(position[0], position[1], Treasure::DRAGON));
 
+    plateau[6][1]->setTreasure(Treasure::GHOST);  // En bas de la colonne
+    BOOST_CHECK(board.insertPlate(0, 1));
+
+    const auto horsPlateau = board.findTreasure(Treasure::GHOST);
+    BOOST_CHECK(horsPlateau[0] == -1);
+    BOOST_CHECK(horsPlateau[1] == -1);
+}
