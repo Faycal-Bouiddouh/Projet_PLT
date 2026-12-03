@@ -209,3 +209,29 @@ BOOST_AUTO_TEST_CASE(Test_Board_findTreasure)
     BOOST_CHECK(horsPlateau[0] == -1);
     BOOST_CHECK(horsPlateau[1] == -1);
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Copy)
+{
+    Board board;
+    board.getPlayground()[2][3]->setTreasure(Treasure::DRAGON);
+
+    Board copie(board);
+    auto& plateauCopie = copie.getPlayground();
+
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            const auto& tuile = board.getPlayground()[i][j];
+
+            BOOST_CHECK(plateauCopie[i][j]->getNorth() == tuile->getNorth());
+            BOOST_CHECK(plateauCopie[i][j]->getEast() == tuile->getEast());
+            BOOST_CHECK(plateauCopie[i][j]->getSouth() == tuile->getSouth());
+            BOOST_CHECK(plateauCopie[i][j]->getWest() == tuile->getWest());
+            BOOST_CHECK(plateauCopie[i][j]->getTreasure() == tuile->getTreasure());
+        }
+    }
+
+    plateauCopie[2][3]->setTreasure(Treasure::GHOST);  // Seule la copie change
+
+    BOOST_CHECK(copie.hasTreasureAt(2, 3, Treasure::GHOST));
+    BOOST_CHECK(board.hasTreasureAt(2, 3, Treasure::DRAGON));
+}
