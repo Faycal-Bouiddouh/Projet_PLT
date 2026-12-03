@@ -4,6 +4,7 @@
 #include <iostream>
 #include <memory>
 #include <sstream>
+#include <string>
 #include "../../src/shared/state/L.h"
 
 using namespace state;
@@ -399,4 +400,32 @@ BOOST_AUTO_TEST_CASE(Test_Board_Display_Masterplate)
     std::cout.rdbuf(ancien);
 
     BOOST_CHECK(sortie.str() == "└");
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Display)
+{
+    Board board;
+    auto& plateau = board.getPlayground();
+
+    for (auto& ligne : plateau) {
+        for (auto& tuile : ligne) {
+            tuile.reset();
+        }
+    }
+    plateau[0][0] = std::make_unique<L>();  // Joueur
+    plateau[0][1] = std::make_unique<L>();  // Case atteignable
+    plateau[0][2] = std::make_unique<L>();  // Objectif
+    plateau[0][2]->setTreasure(Treasure::BAT);
+
+    std::ostringstream sortie;
+    auto* ancien = std::cout.rdbuf(sortie.rdbuf());
+    board.display({{0, 0}, {0, 1}}, {{0, 0}}, Treasure::BAT);
+    std::cout.rdbuf(ancien);
+    const std::string texte = sortie.str();
+
+    BOOST_CHECK(texte.find("\033[1;37;42m└") != std::string::npos);    // Joueur
+    BOOST_CHECK(texte.find("\033[1;33m└") != std::string::npos);       // Case atteignable
+    BOOST_CHECK(texte.find("\033[1;30;105m└") != std::string::npos);   // Objectif
+    BOOST_CHECK(texte.find("\033[1;30;105m01") != std::string::npos);  // Numéro du trésor
+    BOOST_CHECK(texte.find("\033[0m?") != std::string::npos);          // Tuile manquante
 }
