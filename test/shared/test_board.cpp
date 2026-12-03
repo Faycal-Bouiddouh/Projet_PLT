@@ -268,3 +268,30 @@ BOOST_AUTO_TEST_CASE(Test_Board_Save_And_Load)
     BOOST_CHECK(tuileLibre.getSouth() == libreAttendue.getSouth());
     BOOST_CHECK(tuileLibre.getWest() == libreAttendue.getWest());
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_SearchPath_Follows_Openings)
+{
+    Board board;
+    auto& plateau = board.getPlayground();
+
+    for (auto& ligne : plateau) {
+        for (auto& tuile : ligne) {
+            tuile.reset();
+        }
+    }
+
+    // Ouvertures : nord, est, sud, ouest
+    plateau[3][2] = std::make_unique<Plate>(false, true, false, false);
+    plateau[3][3] = std::make_unique<Plate>(false, true, true, true);
+    plateau[4][3] = std::make_unique<Plate>(true, false, false, false);
+    plateau[3][4] = std::make_unique<Plate>(true, false, true, false);  // Fermée à l'ouest
+
+    const auto chemin = board.searchPath(3, 2);
+
+    BOOST_REQUIRE(chemin.size() == 3);
+    BOOST_CHECK((chemin[0] == std::array<int, 2>{3, 2}));
+    BOOST_CHECK((chemin[1] == std::array<int, 2>{3, 3}));
+    BOOST_CHECK((chemin[2] == std::array<int, 2>{4, 3}));
+
+    BOOST_CHECK(board.searchPath(3, 4).size() == 1);  // Tuile isolée
+}
