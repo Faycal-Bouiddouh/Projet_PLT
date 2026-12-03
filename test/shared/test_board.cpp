@@ -177,3 +177,22 @@ BOOST_AUTO_TEST_CASE(Test_Board_Each_Treasure_Appears_Once)
     }
 }
 
+BOOST_AUTO_TEST_CASE(Test_Board_Corners_And_Spare_Start_Without_Treasure)
+{
+    Board board;
+    const Plate tuileLibre = board.getMasterplate();
+
+    for (int id = static_cast<int>(Treasure::DRAGON);
+         id <= static_cast<int>(Treasure::GEM); ++id) {
+        const Treasure tresor = static_cast<Treasure>(id);
+
+        BOOST_CHECK(!board.hasTreasureAt(0, 0, tresor));
+        BOOST_CHECK(!board.hasTreasureAt(0, 6, tresor));
+        BOOST_CHECK(!board.hasTreasureAt(6, 0, tresor));
+        BOOST_CHECK(!board.hasTreasureAt(6, 6, tresor));
+        BOOST_CHECK(!tuileLibre.hasTreasure(tresor));
+    }
+}
+
+
+
