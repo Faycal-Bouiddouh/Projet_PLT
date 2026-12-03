@@ -2,6 +2,7 @@
 #include "../../src/shared/state/Board.h"
 #include <cstdio>
 #include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -454,4 +455,13 @@ BOOST_AUTO_TEST_CASE(Test_Board_Save_Default_Filename)
     fs::remove_all(dossier);
 
     BOOST_CHECK(nbFichiers == 1);
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Save_Invalid_Path)
+{
+    Board board;
+
+    board.save("dossier_inexistant/partie.json");
+
+    BOOST_CHECK(!std::ifstream("dossier_inexistant/partie.json").is_open());
 }
