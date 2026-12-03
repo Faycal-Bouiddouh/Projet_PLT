@@ -357,3 +357,28 @@ BOOST_AUTO_TEST_CASE(Test_Board_Fixed_Plates_Orientation)
     verifier(4, 2, true, true, false, true);
     verifier(4, 4, true, false, true, true);
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_File)
+{
+    Board board;
+    auto& plateau = board.getPlayground();
+
+    plateau[6][1]->setTreasure(Treasure::GHOST);
+    BOOST_REQUIRE(board.insertPlate(0, 1));  // Le fantôme est sur la tuile libre
+
+    const Plate* avant[7][7];
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            avant[i][j] = plateau[i][j].get();
+        }
+    }
+
+    board.load("fichier_inexistant.json");
+
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            BOOST_CHECK(plateau[i][j].get() == avant[i][j]);
+        }
+    }
+    BOOST_CHECK(board.getMasterplate().hasTreasure(Treasure::GHOST));
+}
