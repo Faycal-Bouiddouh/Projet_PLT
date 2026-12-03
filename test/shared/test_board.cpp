@@ -1,6 +1,7 @@
 #include <boost/test/unit_test.hpp>
 #include "../../src/shared/state/Board.h"
 #include <cstdio>
+#include <filesystem>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -428,4 +429,29 @@ BOOST_AUTO_TEST_CASE(Test_Board_Display)
     BOOST_CHECK(texte.find("\033[1;30;105m└") != std::string::npos);   // Objectif
     BOOST_CHECK(texte.find("\033[1;30;105m01") != std::string::npos);  // Numéro du trésor
     BOOST_CHECK(texte.find("\033[0m?") != std::string::npos);          // Tuile manquante
+}
+
+BOOST_AUTO_TEST_CASE(Test_Board_Save_Default_Filename)
+{
+    namespace fs = std::filesystem;
+    const fs::path ancien = fs::current_path();
+    const fs::path dossier = fs::temp_directory_path() / "test_board_save_default";
+    Board board;
+
+    // Dossier temporaire vide, pour ne pas toucher aux vraies sauvegardes
+    fs::remove_all(dossier);
+    fs::create_directory(dossier);
+    fs::current_path(dossier);
+    board.save("");
+    fs::current_path(ancien);
+
+    int nbFichiers = 0;
+    for (const auto& fichier : fs::directory_iterator(dossier)) {
+        BOOST_CHECK(fichier.path().filename().string().rfind("SavedGame_", 0) == 0);
+        BOOST_CHECK(fichier.path().extension() == ".json");
+        ++nbFichiers;
+    }
+    fs::remove_all(dossier);
+
+    BOOST_CHECK(nbFichiers == 1);
 }
