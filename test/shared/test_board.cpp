@@ -502,3 +502,31 @@ BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_Plates)
     BOOST_REQUIRE(board.insertPlate(0, 1));
     BOOST_CHECK(plateau[0][1] == nullptr);
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Masterplate_Can_Be_Any_Type)
+{
+    bool vuI = false;
+    bool vuT = false;
+    bool vuL = false;
+
+    // La tuile libre est aléatoire et rarement un T : on crée des plateaux
+    // jusqu'à avoir vu les trois types.
+    for (int essai = 0; essai < 100000 && !(vuI && vuT && vuL); ++essai) {
+        Board board;
+        const Plate tuile = board.getMasterplate();
+        const int ouvertures = tuile.getNorth() + tuile.getEast() +
+                               tuile.getSouth() + tuile.getWest();
+
+        if (ouvertures == 3) {
+            vuT = true;
+        } else if (tuile.getNorth() == tuile.getSouth()) {
+            vuI = true;
+        } else {
+            vuL = true;
+        }
+    }
+
+    BOOST_CHECK(vuI);
+    BOOST_CHECK(vuT);
+    BOOST_CHECK(vuL);
+}
