@@ -34,3 +34,21 @@ BOOST_AUTO_TEST_CASE(Test_State_VerifyMovementValidity)
     BOOST_CHECK(!state.verifyMovementValidity(2, 1, atteignables));  // Ligne et colonne de deux cases différentes
     BOOST_CHECK(!state.verifyMovementValidity(0, 0, {}));            // Aucune case atteignable
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Moves_Column)
+{
+    std::mutex mutex;
+    State state(mutex);
+    auto& joueurs = state.getPlayers();
+
+    joueurs[0]->move(2, 1);  // Sur la colonne 1
+    joueurs[1]->move(0, 3);  // Sur une autre colonne
+
+    BOOST_CHECK(state.applyInsertion(0, 1));  // Par le haut : la colonne descend
+    BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{3, 1}));
+    BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{0, 3}));
+
+    BOOST_CHECK(state.applyInsertion(6, 1));  // Par le bas : la colonne remonte
+    BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{2, 1}));
+    BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{0, 3}));
+}
