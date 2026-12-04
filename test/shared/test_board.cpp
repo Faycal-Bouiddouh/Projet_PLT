@@ -479,4 +479,26 @@ BOOST_AUTO_TEST_CASE(Test_Board_Load_Invalid_Json)
     BOOST_CHECK(board.getPlayground()[3][3].get() == avant);
 }
 
+BOOST_AUTO_TEST_CASE(Test_Board_Load_Missing_Plates)
+{
+    const char* fichier = "test_board_incomplet.json";
+    Board board;
+    auto& plateau = board.getPlayground();
 
+    // (0, 0) n'a aucune ouverture, les autres tuiles et la tuile libre manquent
+    std::ofstream(fichier) << R"({"playground": [[{"north": false, "east": false,
+                                                   "south": false, "west": false}]]})";
+    board.load(fichier);
+    std::remove(fichier);
+
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            BOOST_CHECK(plateau[i][j] == nullptr);
+        }
+    }
+
+    // La tuile insérée est la tuile libre : elle doit être vide aussi
+    plateau[0][1] = std::make_unique<L>();
+    BOOST_REQUIRE(board.insertPlate(0, 1));
+    BOOST_CHECK(plateau[0][1] == nullptr);
+}
