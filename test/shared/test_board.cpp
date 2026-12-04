@@ -465,3 +465,18 @@ BOOST_AUTO_TEST_CASE(Test_Board_Save_Invalid_Path)
 
     BOOST_CHECK(!std::ifstream("dossier_inexistant/partie.json").is_open());
 }
+
+BOOST_AUTO_TEST_CASE(Test_Board_Load_Invalid_Json)
+{
+    const char* fichier = "test_board_invalide.json";
+    Board board;
+    const Plate* avant = board.getPlayground()[3][3].get();
+
+    std::ofstream(fichier) << "{ ceci n'est pas du JSON";
+    board.load(fichier);
+    std::remove(fichier);
+
+    BOOST_CHECK(board.getPlayground()[3][3].get() == avant);
+}
+
+
