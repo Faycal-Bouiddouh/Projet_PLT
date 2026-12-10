@@ -6,9 +6,22 @@
 #include "Player.h"
 #include "easyAI.h"
 #include"heuristicAI.h"
+
+#define FIRST_COLUMN 0
+#define FIRST_LINE 0
+#define LAST_COLUMN 6
+#define LAST_LINE 6
+#define BOARD_SIZE 7
+#define STEP_FORWARD 1
+#define STEP_BACKWARD (BOARD_SIZE - 1)
+#define NB_PLAYERS 2
+#define FIRST_PLAYER 0
+#define SECOND_PLAYER 1
+#define NB_TREASURES 12
+
 state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
-    players[0] = std::make_unique<Player>(0,0);
-    players[1] = std::make_unique<heuristicAI>(6,6);
+    players[FIRST_PLAYER] = std::make_unique<Player>(FIRST_LINE, FIRST_COLUMN);
+    players[SECOND_PLAYER] = std::make_unique<heuristicAI>(LAST_LINE, LAST_COLUMN);
 
 }
 
@@ -47,11 +60,11 @@ void state::State::movePlayers(int i, int j) {
     for (auto &player : players) {
         std::array<int, 2> p = player->getPosition();
 
-        if (i == 0 || i == 6) {
+        if (i == FIRST_LINE || i == LAST_LINE) {
             // Shift players on column j
             if (p[1] == j) {
                 player->move(
-                    (p[0] + (i == 0 ? 1 : 6)) % 7,
+                    (p[0] + (i == FIRST_LINE ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE,
                     j
                 );
             }
@@ -60,7 +73,7 @@ void state::State::movePlayers(int i, int j) {
             if (p[0] == i) {
                 player->move(
                     i,
-                    (p[1] + (j == 0 ? 1 : 6)) % 7
+                    (p[1] + (j == FIRST_COLUMN ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE
                 );
             }
         }
@@ -89,7 +102,7 @@ bool state::State::obtainTreasure(int playerIndex) {
 state::State::State(State& other)
     : mutex(other.mutex), board(other.board)
 {
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < NB_PLAYERS; i++) {
         if (other.players[i]) {
             players[i] = other.players[i]->clone();
         }
@@ -122,8 +135,8 @@ void state::State::advanceTurn () {
 
         if (phase == MOVE) {
             switch (currentPlayer) {
-                case(0) : currentPlayer = 1; break;
-                case(1) : currentPlayer = 0; break;
+                case(FIRST_PLAYER) : currentPlayer = SECOND_PLAYER; break;
+                case(SECOND_PLAYER) : currentPlayer = FIRST_PLAYER; break;
             }
             phase = INSERT_PIECE;
             //return; <- If the next turn is for CPUs it will be done immediatly
@@ -150,16 +163,16 @@ void state::State::advanceTurn () {
         obtainTreasure(currentPlayer);
         std::cout<<"IA Treasures INDEX: "<< players[currentPlayer]->getTreasureIndex() <<std::endl;
 
-        if(players[currentPlayer]->getTreasureIndex() == 12 &&
+        if(players[currentPlayer]->getTreasureIndex() == NB_TREASURES &&
             players[currentPlayer]->getStarting_position() == players[currentPlayer]->getPosition()) {
             return; //Avoid 2 consecutives CPU to play despite the first one being the winner
         }
         //Needed : CPU does 2 turns at once
         switch (currentPlayer) {
-            case(0) : currentPlayer = 1; break;
-            case(1) : currentPlayer = 0; break;
+            case(FIRST_PLAYER) : currentPlayer = SECOND_PLAYER; break;
+            case(SECOND_PLAYER) : currentPlayer = FIRST_PLAYER; break;
         }
-        if (typeid(*players[currentPlayer%2])!=typeid(Player)){//if next player is CPU
+        if (typeid(*players[currentPlayer % NB_PLAYERS])!=typeid(Player)){//if next player is CPU
             return advanceTurn();
         }
     }
