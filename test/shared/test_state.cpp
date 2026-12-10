@@ -167,3 +167,16 @@ BOOST_AUTO_TEST_CASE(Test_State_Copy)
     BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{2, 3}));
     BOOST_CHECK(state.getBoard().hasTreasureAt(2, 3, Treasure::DRAGON));
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Insert_To_Move)
+{
+    std::mutex mutex;
+    State state(mutex);
+    const auto position = state.getPlayers()[1]->getPosition();
+
+    state.advanceTurn();
+
+    BOOST_CHECK(state.getPhase() == MOVE);
+    BOOST_CHECK(state.getCurrentPlayer() == 0);
+    BOOST_CHECK(state.getPlayers()[1]->getPosition() == position);
+}
