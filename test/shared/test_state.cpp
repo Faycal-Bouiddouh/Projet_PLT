@@ -70,3 +70,25 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Moves_Row)
     BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{3, 2}));
     BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{5, 0}));
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Wraps_Players)
+{
+    std::mutex mutex;
+    State state(mutex);
+    auto& joueurs = state.getPlayers();
+
+    joueurs[0]->move(6, 1);
+    joueurs[1]->move(3, 0);
+
+    BOOST_CHECK(state.applyInsertion(0, 1));
+    BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{0, 1}));
+
+    BOOST_CHECK(state.applyInsertion(3, 6));
+    BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{3, 6}));
+
+    BOOST_CHECK(state.applyInsertion(6, 1));
+    BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{6, 1}));
+
+    BOOST_CHECK(state.applyInsertion(3, 0));
+    BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{3, 0}));
+}
