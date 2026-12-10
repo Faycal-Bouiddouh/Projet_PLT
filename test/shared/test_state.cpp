@@ -180,3 +180,37 @@ BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Insert_To_Move)
     BOOST_CHECK(state.getCurrentPlayer() == 0);
     BOOST_CHECK(state.getPlayers()[1]->getPosition() == position);
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_CPU_Plays)
+{
+    std::mutex mutex;
+    State state(mutex);
+    auto& plateau = state.getBoard().getPlayground();
+
+    std::array<Treasure, 12> tresors = {};
+    tresors.fill(Treasure::DRAGON);
+    state.getPlayers()[1]->setTreasureList(tresors);
+
+    const Plate* avant[7][7];
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            avant[i][j] = plateau[i][j].get();
+        }
+    }
+
+    state.advanceTurn();
+    state.advanceTurn();
+
+    BOOST_CHECK(state.getCurrentPlayer() == 0);
+    BOOST_CHECK(state.getPhase() == INSERT_PIECE);
+
+    bool plateauModifie = false;
+    for (int i = 0; i < 7; ++i) {
+        for (int j = 0; j < 7; ++j) {
+            if (plateau[i][j].get() != avant[i][j]) {
+                plateauModifie = true;
+            }
+        }
+    }
+    BOOST_CHECK(plateauModifie);
+}
