@@ -2,6 +2,7 @@
 #include "../../src/shared/state/State.h"
 #include <array>
 #include <mutex>
+#include <typeinfo>
 #include <vector>
 
 using namespace state;
@@ -138,4 +139,31 @@ BOOST_AUTO_TEST_CASE(Test_State_ObtainTreasure)
 
     BOOST_CHECK(!state.obtainTreasure(-1));
     BOOST_CHECK(!state.obtainTreasure(2));
+}
+
+BOOST_AUTO_TEST_CASE(Test_State_Copy)
+{
+    std::mutex mutex;
+    State state(mutex);
+    auto& joueurs = state.getPlayers();
+
+    joueurs[0]->move(2, 3);
+    state.getBoard().getPlayground()[2][3]->setTreasure(Treasure::DRAGON);
+
+    State copie(state);
+    auto& joueursCopie = copie.getPlayers();
+
+    for (int k = 0; k < 2; ++k) {
+        BOOST_REQUIRE(joueursCopie[k] != nullptr);
+        BOOST_CHECK(joueursCopie[k] != joueurs[k]);
+        BOOST_CHECK(typeid(*joueursCopie[k]) == typeid(*joueurs[k]));
+        BOOST_CHECK(joueursCopie[k]->getPosition() == joueurs[k]->getPosition());
+    }
+    BOOST_CHECK(copie.getBoard().hasTreasureAt(2, 3, Treasure::DRAGON));
+
+    joueursCopie[0]->move(4, 5);
+    copie.getBoard().getPlayground()[2][3]->setTreasure(Treasure::GHOST);
+
+    BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{2, 3}));
+    BOOST_CHECK(state.getBoard().hasTreasureAt(2, 3, Treasure::DRAGON));
 }
