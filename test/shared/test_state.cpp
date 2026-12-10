@@ -110,3 +110,32 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Invalid)
     BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{3, 3}));
     BOOST_CHECK((joueurs[1]->getPosition() == std::array<int, 2>{0, 2}));
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_ObtainTreasure)
+{
+    std::mutex mutex;
+    State state(mutex);
+    auto& joueur = state.getPlayers()[0];
+    auto& plateau = state.getBoard().getPlayground();
+
+    std::array<Treasure, 12> tresors = {};
+    tresors[0] = Treasure::DRAGON;
+    tresors[1] = Treasure::GHOST;
+    joueur->setTreasureList(tresors);
+    joueur->move(2, 3);
+
+    plateau[2][3]->setTreasure(Treasure::GHOST);
+    BOOST_CHECK(!state.obtainTreasure(0));
+    BOOST_CHECK(joueur->getTreasureIndex() == 0);
+
+    plateau[2][3]->setTreasure(Treasure::DRAGON);
+    BOOST_CHECK(state.obtainTreasure(0));
+    BOOST_CHECK(joueur->getTreasureIndex() == 1);
+    BOOST_CHECK(joueur->getCurrentTreasure() == Treasure::GHOST);
+
+    BOOST_CHECK(!state.obtainTreasure(0));
+    BOOST_CHECK(joueur->getTreasureIndex() == 1);
+
+    BOOST_CHECK(!state.obtainTreasure(-1));
+    BOOST_CHECK(!state.obtainTreasure(2));
+}
