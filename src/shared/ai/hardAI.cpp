@@ -52,7 +52,9 @@ vector<ai::hardAI::Node> ai::hardAI::generateNodes(Node &node) {
             for (int i = 0; i < rotation; i++) {
                 temp.getBoard().turnMasterplate();
             }
-            temp.applyInsertion(potentialinsert[0],potentialinsert[1]);
+            if (!temp.applyInsertion(potentialinsert[0], potentialinsert[1])) {
+                continue;
+            }
 
             auto& board = temp.getBoard();
 
@@ -69,7 +71,7 @@ vector<ai::hardAI::Node> ai::hardAI::generateNodes(Node &node) {
                     target = nextState.getBoard().findTreasure(treasure_list[treasure_index]);
                 }
                 else {
-                    target = player->getStarting_position();
+                    target = nextPlayer->getStarting_position();
                 }
                 bool treasureReached =destination[0] == target[0] && destination[1] == target[1];
 
@@ -132,6 +134,9 @@ std::array<int, 2> ai::hardAI::chooseInsert(State &state) {
     }
     bestMovement = beam.front().firstAction.destination;
     std::array<int, 2> insert ={beam.front().firstAction.row,beam.front().firstAction.col};
+    for (int i=0; i<beam.front().firstAction.rotation; i++) {
+        state.getBoard().turnMasterplate();
+    }
     return insert;
 }
 
