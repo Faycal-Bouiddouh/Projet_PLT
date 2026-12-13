@@ -102,6 +102,7 @@ void GameModeScreen::handleEvents (sf::Event & event) {
                     //engine.add(std::make_unique<engine::setEntitiesCOMMAND>(toogle_list,gamecore)); //Need to be done at the same time so either one command or an init
                     engine.setEntityList(toogle_list); // Should have it's own command but it would change too much command - it's an exeption
                     demand_screen_change = GAMESCREEN;
+                    gamecore.setCurrentPlayer(0); // Needed because player0 starts
                 }
                 else {
                     std::cout << "Pas implémenté !!" << std::endl;

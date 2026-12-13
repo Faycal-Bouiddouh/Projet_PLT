@@ -183,9 +183,12 @@ void client::Game::run() {
 }
 
 
-//This version is added to demonstrate how to use engine for the Console - don't hesitate to rewrite it yourself to undersand
+//This version is added to demonstrate how to use engine for the Console - don't hesitate to rewrite it yourself to understand
 
 void client::Game::runWithEngine() {
+    //Reset of current player (
+    state.setCurrentPlayer(0);
+
     //Set up of board
     Board &board = state.getBoard();
     board.shuffle();
