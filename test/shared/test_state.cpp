@@ -1,18 +1,31 @@
 #include <boost/test/unit_test.hpp>
+#include "../../src/shared/state/Player.h"
 #include "../../src/shared/state/State.h"
 #include <array>
+#include <memory>
 #include <mutex>
 #include <typeinfo>
 #include <vector>
 
 using namespace state;
 
+static void ajouterJoueurs(State& state)
+{
+    auto& joueurs = state.getPlayers();
+
+    joueurs.clear();
+    joueurs.push_back(std::make_shared<Player>(0, 0));
+    joueurs.push_back(std::make_shared<Player>(6, 6));
+}
+
 BOOST_AUTO_TEST_CASE(Test_State_Initialization)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     const auto& joueurs = state.getPlayers();
 
+    BOOST_REQUIRE(joueurs.size() == 2);
     BOOST_REQUIRE(joueurs[0] != nullptr);
     BOOST_REQUIRE(joueurs[1] != nullptr);
     BOOST_CHECK((joueurs[0]->getPosition() == std::array<int, 2>{0, 0}));
@@ -40,6 +53,7 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Moves_Column)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueurs = state.getPlayers();
 
     joueurs[0]->move(2, 1); 
@@ -58,6 +72,7 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Moves_Row)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueurs = state.getPlayers();
 
     joueurs[0]->move(3, 2); 
@@ -76,6 +91,7 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Wraps_Players)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueurs = state.getPlayers();
 
     joueurs[0]->move(6, 1);
@@ -98,6 +114,7 @@ BOOST_AUTO_TEST_CASE(Test_State_ApplyInsertion_Invalid)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueurs = state.getPlayers();
 
     joueurs[0]->move(3, 3);
@@ -116,12 +133,11 @@ BOOST_AUTO_TEST_CASE(Test_State_ObtainTreasure)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueur = state.getPlayers()[0];
     auto& plateau = state.getBoard().getPlayground();
 
-    std::array<Treasure, 12> tresors = {};
-    tresors[0] = Treasure::DRAGON;
-    tresors[1] = Treasure::GHOST;
+    const std::vector<Treasure> tresors = {Treasure::DRAGON, Treasure::GHOST};
     joueur->setTreasureList(tresors);
     joueur->move(2, 3);
 
@@ -145,6 +161,7 @@ BOOST_AUTO_TEST_CASE(Test_State_Copy)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     auto& joueurs = state.getPlayers();
 
     joueurs[0]->move(2, 3);
@@ -172,6 +189,7 @@ BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Insert_To_Move)
 {
     std::mutex mutex;
     State state(mutex);
+    ajouterJoueurs(state);
     const auto position = state.getPlayers()[1]->getPosition();
 
     state.advanceTurn();
@@ -181,36 +199,19 @@ BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Insert_To_Move)
     BOOST_CHECK(state.getPlayers()[1]->getPosition() == position);
 }
 
-BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_CPU_Plays)
+BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Next_Player)
 {
     std::mutex mutex;
     State state(mutex);
-    auto& plateau = state.getBoard().getPlayground();
-
-    std::array<Treasure, 12> tresors = {};
-    tresors.fill(Treasure::DRAGON);
-    state.getPlayers()[1]->setTreasureList(tresors);
-
-    const Plate* avant[7][7];
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
-            avant[i][j] = plateau[i][j].get();
-        }
-    }
+    ajouterJoueurs(state);
 
     state.advanceTurn();
     state.advanceTurn();
-
-    BOOST_CHECK(state.getCurrentPlayer() == 0);
+    BOOST_CHECK(state.getCurrentPlayer() == 1);
     BOOST_CHECK(state.getPhase() == INSERT_PIECE);
 
-    bool plateauModifie = false;
-    for (int i = 0; i < 7; ++i) {
-        for (int j = 0; j < 7; ++j) {
-            if (plateau[i][j].get() != avant[i][j]) {
-                plateauModifie = true;
-            }
-        }
-    }
-    BOOST_CHECK(plateauModifie);
+    state.advanceTurn();
+    state.advanceTurn();
+    BOOST_CHECK(state.getCurrentPlayer() == 0);
+    BOOST_CHECK(state.getPhase() == INSERT_PIECE);
 }

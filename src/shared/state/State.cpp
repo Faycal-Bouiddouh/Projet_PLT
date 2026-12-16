@@ -8,22 +8,20 @@
 #include <random>
 
 #include "Player.h"
-#include "easyAI.h"
-#include"heuristicAI.h"
 
+
+using namespace state;
+
+#define BOARD_SIZE 7
 #define FIRST_COLUMN 0
 #define FIRST_LINE 0
 #define LAST_COLUMN 6
 #define LAST_LINE 6
-#define BOARD_SIZE 7
 #define STEP_FORWARD 1
 #define STEP_BACKWARD (BOARD_SIZE - 1)
-#define NB_PLAYERS 2
-#define FIRST_PLAYER 0
-#define SECOND_PLAYER 1
-#define NB_TREASURES 12
 
-state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
+State::State(std::mutex & mutex): mutex(mutex), board(Board()), players({std::shared_ptr<Player>()}) {
+
 }
 
 Board& State::getBoard(){
