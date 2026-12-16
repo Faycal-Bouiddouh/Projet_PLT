@@ -8,12 +8,22 @@
 #include <random>
 
 #include "Player.h"
+#include "easyAI.h"
+#include"heuristicAI.h"
 
+#define FIRST_COLUMN 0
+#define FIRST_LINE 0
+#define LAST_COLUMN 6
+#define LAST_LINE 6
+#define BOARD_SIZE 7
+#define STEP_FORWARD 1
+#define STEP_BACKWARD (BOARD_SIZE - 1)
+#define NB_PLAYERS 2
+#define FIRST_PLAYER 0
+#define SECOND_PLAYER 1
+#define NB_TREASURES 12
 
-using namespace state;
-
-State::State(std::mutex & mutex): mutex(mutex), board(Board()), players({std::shared_ptr<Player>()}) {
-
+state::State::State(std::mutex & mutex): mutex(mutex), board{}, players{} {
 }
 
 Board& State::getBoard(){
@@ -51,11 +61,11 @@ void State::movePlayers(int i, int j) {
     for (auto &player : players) {
         std::array<int, 2> p = player->getPosition();
 
-        if (i == 0 || i == 6) {
+        if (i == FIRST_LINE || i == LAST_LINE) {
             // Shift players on column j
             if (p[1] == j) {
                 player->move(
-                    (p[0] + (i == 0 ? 1 : 6)) % 7,
+                    (p[0] + (i == FIRST_LINE ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE,
                     j
                 );
             }
@@ -64,7 +74,7 @@ void State::movePlayers(int i, int j) {
             if (p[0] == i) {
                 player->move(
                     i,
-                    (p[1] + (j == 0 ? 1 : 6)) % 7
+                    (p[1] + (j == FIRST_COLUMN ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE
                 );
             }
         }
