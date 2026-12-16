@@ -4,6 +4,7 @@
 #include <array>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <typeinfo>
 #include <vector>
 
@@ -214,4 +215,25 @@ BOOST_AUTO_TEST_CASE(Test_State_AdvanceTurn_Next_Player)
     state.advanceTurn();
     BOOST_CHECK(state.getCurrentPlayer() == 0);
     BOOST_CHECK(state.getPhase() == INSERT_PIECE);
+}
+
+BOOST_AUTO_TEST_CASE(Test_State_DealTreasures)
+{
+    std::mutex mutex;
+    State state(mutex);
+    ajouterJoueurs(state);
+
+    state.dealTreasures();
+
+    std::set<Treasure> distribues;
+    for (const auto& joueur : state.getPlayers()) {
+        const std::vector<Treasure> tresors = joueur->getTreasureList();
+
+        BOOST_CHECK(tresors.size() == 12);
+        BOOST_CHECK(joueur->getTreasureIndex() == 0);
+        distribues.insert(tresors.begin(), tresors.end());
+    }
+
+    BOOST_CHECK(distribues.size() == 24);
+    BOOST_CHECK(distribues.count(Treasure::NONE) == 0);
 }
