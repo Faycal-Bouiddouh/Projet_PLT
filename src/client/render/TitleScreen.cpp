@@ -30,7 +30,7 @@ TitleScreen::TitleScreen(sf::RenderWindow & window) : ScreenState(window) {
     //Texts
     addCompleteText(sf::Text(ArialFont::font, std::string("Commencer"), 50),
         sf::Color::White, {260.f, 400.f}, true);
-    addCompleteText(sf::Text(ArialFont::font, std::string("v0.3"), 20),
+    addCompleteText(sf::Text(ArialFont::font, std::string("v1.3"), 20),
         sf::Color::Black, {20, 570}, true);
     addCompleteText(sf::Text(ArialFont::font, std::string("AUTEURS : Faycal BOUIDDOUH, Lizandre FADE,"), 20),
         sf::Color::Black, {330, 550}, true);
@@ -46,8 +46,8 @@ void TitleScreen::handleEvents(sf::Event &event) {
     {
         if (mousePressed->button == sf::Mouse::Button::Left)
         {
-            sf::Vector2i mousePos = sf::Mouse::getPosition(window); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
-
+            //sf::Vector2i mousePos = sf::Mouse::getPosition(window); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
+            sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window)); //Pour faire correspondre la position de la souris à la position du sprite (même en agrandissant la fenêtre)
             /*if (button.getGlobalBounds().contains(
                     (float)mousePos.x,
                     (float)mousePos.y))

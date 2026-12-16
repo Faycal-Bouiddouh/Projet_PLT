@@ -9,58 +9,26 @@
 #include <string>
 #include <algorithm>
 #include <random>
+#include <thread>
 
 using namespace client;
 
-bool render_running = false;
+bool running = false;
 
 GameWithRender::GameWithRender() :
-gamecore(state::State(mutex)), list_commands(render::ListCommands(mutex)), render(render::Render(gamecore,list_commands)) {
+gamecore(state::State(mutex)), engine(engine::Engine(mutex,running,gamecore)), render(render::Render(gamecore,engine,mutex)) {
     gamecore.getBoard().shuffle();
-    gamecore.getPlayers()[1]->move(6,6); //Une fonction ici doit gérer la position et couleur des joueurs
-
-
-    //Répartition initiale des trésors
-    std::array<std::shared_ptr<state::Entity>, 2> & players = gamecore.getPlayers();
-    std::array<state::Treasure, 24> treasures{};
-    for (int k = 0; k < static_cast<int>(treasures.size()); ++k) {
-        treasures[k] = static_cast<state::Treasure>(k + 1);
-    }
-
-    std::mt19937 generator(std::random_device{}());
-    shuffle(treasures.begin(), treasures.end(), generator);
-
-    for (int p = 0; p < static_cast<int>(players.size()); ++p) {
-        std::array<state::Treasure, 12> objectives{};
-        std::copy_n(treasures.begin() + p * 12, 12, objectives.begin());
-        players[p]->setTreasureList(objectives);
-    }
 }
 
 GameWithRender::~GameWithRender() = default;
 
 void GameWithRender::run(){
-    render.run();
-    //WIP : Test avec threads (ft pas)
-    /*
-    render_running = true;
-
-    std::thread task_exec_commands(&GameWithRender::execQueriedCommands, this);
-    std::thread task_render(&render::Render::run, &render);
-
-    task_render.join(); //Attente de la fin du render
-    render_running = false;
-    task_exec_commands.join();
-    */
+    running = true;
+    std::thread engine_task(&engine::Engine::run, &engine);
+    render.run(); //le SFML doit être dans le thread principal
+    running = false;
+    engine_task.join(); //Attente de la fin du render
 }
 
-void GameWithRender::execQueriedCommands() { //Doit se faire dans un thread parallèle (se finissant lorsque windowOnClose)
-    /* WIP : Ce bout de code est mis dans Render en attendant
-    while (render_running) {
-        list_commands.exeAll();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
-    }
-    */
-}
 
 

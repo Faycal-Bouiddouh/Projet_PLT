@@ -20,16 +20,19 @@ using namespace client;
 
 int main()
 {
-    // //Morceau de code Lizandre
+    // Window
     GameWithRender game;
     game.run();
 
-    //Morceau de code de Fayçal
-    client::Game game1= client::Game();
+    // Console
+    Game game1= Game();
     game1.run();
 
-    return 0;
+    // Console with Engine
+    Game game2= Game();
+    game2.runWithEngine();
 
+    return 0;
 }
 
 // LCOV_EXCL_END

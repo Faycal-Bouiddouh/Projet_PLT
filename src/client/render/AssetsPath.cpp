@@ -2,9 +2,13 @@
 // Created by nicol on 20/11/2026.
 //
 
-#include "state/AssetsPath.h"
-using namespace state;
+#include "AssetsPath.h"
 
+#include <iostream>
+#include <stdexcept>
+#include <state/Plate.h>
+using namespace render;
+using namespace state;
 
 std::string AssetsPath::getPlateAssetPath(Plate plate){
     std::string asset_path;
@@ -43,7 +47,7 @@ std::string AssetsPath::getPlateAssetPath(Plate plate){
     return asset_path;
 }
 
-std::string AssetsPath::getTreasureAssetPath(Treasure treasure){
+std::string AssetsPath::getTreasureAssetPath(state::Treasure treasure){
     std::string asset_path;
     switch (treasure) { //NONE + 24 Trésors
         case Treasure::NONE: asset_path = "../assets/labyrinth_treasures/NONE.png"; break;//Ce n'est jamais censé arriver - c'est quand même mis au cas où
@@ -82,9 +86,14 @@ std::string AssetsPath::getPieceAssetPath(int playing_player_ID)
     {
         case 0:
             return "../assets/Player0_GREEN_PIECE.png";
-
         case 1:
             return "../assets/Player1_RED_PIECE.png";
+        case 2:
+            return "../assets/Player2_YELLOW_PIECE.png";
+        case 3:
+            return "../assets/Player3_BLUE_PIECE.png";
+        default:
+            throw std::invalid_argument("Invalid player ID");
 
     }
 }

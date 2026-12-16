@@ -4,23 +4,21 @@
 #include "GameScreen.h"
 
 #include <iostream>
-#include <state/AssetsPath.h>
+#include "AssetsPath.h"
 #include <state/Board.h>
-#include <state/I.h>
-#include <state/Plate.h>
-#include <state/T.h>
 
 #include "ArialFont.h"
-#include "InsertPlateCOMMAND.h"
-#include "ListCommands.h"
-#include "moveCOMMAND.h"
-#include "rotateMasterplateCOMMAND.h"
+#include <engine/InsertPlateCOMMAND.h>
+#include <engine/moveCOMMAND.h>
+#include <engine/rotateMasterplateCOMMAND.h>
+#include <engine/Engine.h>
 
 using namespace render;
 
 #define PLAYGROUND_POSITION sf::Vector2f(125, 125)
 #define PLATE_SIZE 50
-#define TREASURES_TO_FIND_AT_2_PLAYERS 12
+#define MAX_PLAYERS 4
+
 inline const std::array<sf::Vector2f, 12> respective_graybox_position{
     //ligne du haut
     sf::Vector2f(175.f, 50.f),
@@ -47,8 +45,8 @@ ScreenStateQUERIED GameScreen::getDemandScreenChange () {
     return demand_screen_change;
 }
 
-GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, ListCommands & list_commands)
-: ScreenState(window), gamecore(gamecore), list_commands(list_commands) {
+GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, engine::Engine & engine)
+: ScreenState(window), gamecore(gamecore), engine(engine) {
     std::cout << "Created GameScreen" << std::endl;
 
     /*All the Sprite are for the background so no need to erase them in drawablesUpdate
@@ -86,8 +84,9 @@ GameScreen::GameScreen (sf::RenderWindow & window, state::State & gamecore, List
 void GameScreen::handleEvents (sf::Event & event) {
     //State Based events (chances are here is not the good place)
     for (auto &player : gamecore.getPlayers()) {
-        if(player->getTreasureIndex() == TREASURES_TO_FIND_AT_2_PLAYERS &&
-            player->getStarting_position() == player->getPosition()) {
+        if(player->getTreasureIndex() == static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size())
+            && player->getStarting_position() == player->getPosition()) {
+            //to recall : the 24 treasures are dealt for each player for the same amount
             demand_screen_change = VICTORYSCREEN;
         }
     }
@@ -97,15 +96,15 @@ void GameScreen::handleEvents (sf::Event & event) {
     if (const auto* mousePressed = event.getIf<sf::Event::MouseButtonPressed>()) {
         if (mousePressed->button == sf::Mouse::Button::Left)
         {
-            sf::Vector2f mousePos = sf::Vector2f(sf::Mouse::getPosition(window)); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
-
+            //sf::Vector2f mousePos = sf::Vector2f(sf::Mouse::getPosition(window)); //à remplacer par screen.askMousePosition ! Le Screen est l'Owner du window !
+            sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window)); //Pour faire correspondre la position de la souris à la position du sprite (même en agrandissant la fenêtre)
             //Sélection pièce rangée pièce
             for (auto & complete_sprite : list_complete_sprites) {
                 if(complete_sprite.name_id == "insertPiece_graybox") {
                     if(complete_sprite.sprite->getGlobalBounds().contains(mousePos)) {
                         std::cout << "graybox selected" << std::endl;
                         sf::Vector2i insert_coord = getInsertCoordinatesFromGrayBoxBonds(complete_sprite);
-                        list_commands.add(std::make_unique<InsertPlateCOMMAND>(gamecore,insert_coord.x,insert_coord.y));
+                        engine.add(std::make_unique<engine::InsertPlateCOMMAND>(insert_coord.x,insert_coord.y,gamecore));
                         //mousePos suffit pour deviner lequel c'est
                     }
                 }
@@ -123,7 +122,7 @@ void GameScreen::handleEvents (sf::Event & event) {
                         //Enlève le contour du plateau
                         if(mouseX >= 0 && mouseY >= 0 && mouseX < PLATE_SIZE*7 && mouseY < PLATE_SIZE*7) {
                             std::cout << "Zone Cliqué : " << Y << " "<< X << std::endl;
-                            list_commands.add(std::make_unique<moveCOMMAND>(Y,X,gamecore));
+                            engine.add(std::make_unique<engine::moveCOMMAND>(Y,X,gamecore));
                             //Attention i->y et j->x !!
                         }
                     }
@@ -134,7 +133,7 @@ void GameScreen::handleEvents (sf::Event & event) {
             for (auto & complete_sprite : list_complete_sprites) {
                 if(complete_sprite.name_id == "masterplate_graybox") {
                     if(complete_sprite.sprite->getGlobalBounds().contains(mousePos)) {
-                        list_commands.add(std::make_unique<rotateMasterplateCOMMAND>(gamecore));
+                        engine.add(std::make_unique<engine::rotateMasterplateCOMMAND>(gamecore));
                         std::cout << "masterplate_graybox selected" << std::endl;
                     }
                 }
@@ -166,7 +165,7 @@ void GameScreen::drawablesUpdate() {
 
             //Part1 : Plate Sprite
             if (plate){
-                addCompleteSprite(state::AssetsPath::getPlateAssetPath(*plate),
+                addCompleteSprite(AssetsPath::getPlateAssetPath(*plate),
                     sf::Vector2f(GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j)),
                     {1,1}, false);
             }
@@ -177,7 +176,7 @@ void GameScreen::drawablesUpdate() {
             }
             ///Part2 : Plate Treasure Sprite
             if(!plate->hasTreasure(state::Treasure::NONE)) { //hasTreasure est mal codé (dans le sens il est censé être un test à NONE !!)
-                addCompleteSprite(state::AssetsPath::getTreasureAssetPath(plate->getTreasure()),
+                addCompleteSprite(AssetsPath::getTreasureAssetPath(plate->getTreasure()),
             {GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j).x+7.f,GameScreen::convert_PlaygroundPosition_To_SpritePosition(i, j).y+7.f},
                 {1,1}, false);
             }
@@ -186,11 +185,11 @@ void GameScreen::drawablesUpdate() {
 
     //MasterPlate
     auto masterplate = gamecore.getBoard().getMasterplate();
-    addCompleteSprite(state::AssetsPath::getPlateAssetPath(masterplate),
+    addCompleteSprite(AssetsPath::getPlateAssetPath(masterplate),
         {575.f, 150.f},{4.f, 4.f},false);
     //MasterPlate treasure
     if(!masterplate.hasTreasure(state::Treasure::NONE)) {
-        addCompleteSprite(state::AssetsPath::getTreasureAssetPath(masterplate.getTreasure()),
+        addCompleteSprite(AssetsPath::getTreasureAssetPath(masterplate.getTreasure()),
             {575.f+7.f, 150.f+7.f},{4.f, 4.f},false);
     }
 
@@ -199,30 +198,39 @@ void GameScreen::drawablesUpdate() {
      * That's why gamecore.getPlayingPiecePlayerID() == i enables us to identify which player it's the turn !!!
      * And that's why static_cast<state::Piece>(i) get us the good Piece !
      */
-    std::array<std::shared_ptr<state::Entity>, 2> &players = gamecore.getPlayers(); //To make the code simpler
+    std::vector<std::shared_ptr<state::Player>> &players = gamecore.getPlayers(); //To make the code simpler
     for(int i = 0; i < players.size(); i++) {
         //Piece Sprite
-        addCompleteSprite(state::AssetsPath::getPieceAssetPath(i),
+        addCompleteSprite(AssetsPath::getPieceAssetPath(i),
         sf::Vector2f(convert_PlaygroundPosition_To_SpritePosition(players[i]->getPosition()[0], players[i]->getPosition()[1])),
         {1,1},false);
 
         //To indicate which is the current player
         if(gamecore.getCurrentPlayer() == i) {
             //Current player text WITH corresponding piece coloration
-            switch (gamecore.getCurrentPlayer()) {
-                case(0) : addCompleteText(sf::Text(ArialFont::font, std::string("Player" + std::to_string(i)), 30),
-                    sf::Color::Green,{575.f, 80.f},false); break;
-                case(1) : addCompleteText(sf::Text(ArialFont::font, std::string("Player" + std::to_string(i)), 30),
-                    sf::Color(255, 0, 255, 255),{575.f, 80.f},false); break; //Violet because Red on Red is not Visible
-                //case default : turn_text.setFillColor(sf::Color::White); break;
+            switch (gamecore.getCurrentPlayer()){
+                case 0:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Green, {575.f, 80.f},false);  break;
+                case 1:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color(255, 0, 255, 255),{575.f, 80.f},false); break;
+                    //Violet because Red on Red is not visible
+                case 2:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Yellow,{575.f, 80.f},false); break;
+                case 3:
+                    addCompleteText(sf::Text(ArialFont::font, "Player" + std::to_string(i), 30),
+                        sf::Color::Blue,{575.f, 80.f},false); break;
             }
 
             //Number of Treasures to find
-            addCompleteText(sf::Text(ArialFont::font, std::to_string(TREASURES_TO_FIND_AT_2_PLAYERS - gamecore.getPlayers()[i]->getTreasureIndex()), 50),
+            //std::cout << "hello" << state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size() - gamecore.getPlayers()[i]->getTreasureIndex() << std::endl;
+            addCompleteText(sf::Text(ArialFont::font, std::to_string(static_cast<int>(state::State::TOTAL_AMOUNT_OF_TREASURES/gamecore.getPlayers().size() - gamecore.getPlayers()[i]->getTreasureIndex())), 50),
                 sf::Color::White, {700.f, 425.f}, false);
 
             //Treasure to obtain
-            addCompleteSprite(state::AssetsPath::getTreasureAssetPath(players[i]->getCurrentTreasure()),
+            addCompleteSprite(AssetsPath::getTreasureAssetPath(players[i]->getCurrentTreasure()),
                 {590.f, 425.f},{2.f, 2.f},false);
         }
     }
