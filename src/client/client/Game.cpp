@@ -28,6 +28,8 @@ enum Player_Level {HUMAN, EASY, NORMAL, HARD};
 client::Game::Game() : state(State(mutex)) {
 }
 
+
+//test version for 2 players on the terminal
 void client::Game::run() {
 
     int PlayerTurn = 0;
@@ -36,7 +38,7 @@ void client::Game::run() {
     state.getPlayers().clear();
     state.getPlayers().push_back(std::make_unique<Player>(0,0)); //Player0
     state.getPlayers().push_back(std::make_unique<Player>(6,6)); //Player1
-    std::array<int,2> Player_type={NORMAL,HARD};
+    std::array<int,2> Player_type={HUMAN,HARD};
     std::vector<std::unique_ptr<AI>> ai_list;
     for (auto type: Player_type) {
         if (type==HUMAN) {
@@ -112,7 +114,29 @@ void client::Game::run() {
         }
 
         if (Player_type[PlayerTurn]==HUMAN) {
-            mov = players[PlayerTurn]->chooseInsert(state);
+            auto &board = state.getBoard();
+            bool temp = true;
+            string s;
+            while (temp) {
+                cout << " Masterplate: ";
+                board.displayMasterplate();
+                cout << " \n Do you want to turn the plate? (y/n)";
+                cin >> s;
+                if (s == "y") {
+                    board.turnMasterplate();
+                } else if (s == "n") {
+                    temp = false;
+                }
+            }
+            cout << "insert plate where? (write xy)";
+            cin >> s;
+            while (s.size() != 2) {
+                cout << "Incorrect message length" << endl;
+                cout << "insert plate where? (write xy)";
+                cin >> s;
+            }
+            mov[0] = s[0] - '0';
+            mov[1] = s[1] - '0';
         }
         else {
             mov = ai_list[PlayerTurn]->chooseInsert(state);
@@ -142,7 +166,19 @@ void client::Game::run() {
 
 
         if (Player_type[PlayerTurn]==HUMAN) {
-            mov = players[PlayerTurn]->chooseMovement(atteignables,state);
+            string s;
+            std::array<int, 2> mov;
+
+            cout << "move to? (write xy)";
+            cin >> s;
+            while (s.size() != 2) {
+                cout << "Incorrect message length" << endl;
+                cout << "move to? (write xy)";
+                cin >> s;
+            }
+
+            mov[0] = s[0] - '0';
+            mov[1] = s[1] - '0';
         }
         else {
             mov = ai_list[PlayerTurn]->chooseMovement(atteignables,state);
@@ -258,13 +294,40 @@ void client::Game::runWithEngine() {
         while(state.getPhase() == INSERT_PIECE) {
             //cin must be done there XX
 
-            std::array<int, 2> mov = player.chooseInsert(state);
+            auto &board = state.getBoard();
+            bool temp = true;
+            string s;
+            array<int, 2> mov;
+            while (temp) {
+                cout << " Masterplate: ";
+                board.displayMasterplate();
+                cout << " \n Do you want to turn the plate? (y/n)";
+                cin >> s;
+
+                if (s == "y") {
+                    board.turnMasterplate();
+                } else if (s == "n") {
+                    temp = false;
+                }
+            }
+
+            cout << "insert plate where? (write xy)";
+            cin >> s;
+
+            while (s.size() != 2) {
+                cout << "Incorrect message length" << endl;
+                cout << "insert plate where? (write xy)";
+                cin >> s;
+            }
+
+            mov[0] = s[0] - '0';
+            mov[1] = s[1] - '0';
             engine::InsertPlateCOMMAND(mov[0],mov[1],state).exec();
             //advanceTurn() inside the COMMAND
         }
 
         //atteignables calculus (should be inside chooseMovement) but keep it for text - atteignables to rename to reacheables
-        vector<array<int, 2>> atteignables = board.searchPath(player.getPosition()[0], player.getPosition()[1]);
+        vector<array<int, 2>> atteignables = state.getBoard().searchPath(player.getPosition()[0], player.getPosition()[1]);
         board.display(atteignables, getPositions(), currentTreasure);
         cout << "Cases atteignables depuis   "<< player.getPosition()[0] << player.getPosition()[1] << endl;
         for (const auto &c : atteignables) {
@@ -274,7 +337,19 @@ void client::Game::runWithEngine() {
 
         engine.exeAll();
         while(state.getPhase() == MOVE) {
-            std::array<int, 2>mov = players[PlayerTurn]->chooseMovement(atteignables,state);
+            string s;
+            std::array<int, 2> mov;
+
+            cout << "move to? (write xy)";
+            cin >> s;
+            while (s.size() != 2) {
+                cout << "Incorrect message length" << endl;
+                cout << "move to? (write xy)";
+                cin >> s;
+            }
+
+            mov[0] = s[0] - '0';
+            mov[1] = s[1] - '0';
             engine::moveCOMMAND(mov[0],mov[1],state).exec(); //Treasure collection is done inside
             //advanceTurn() inside the COMMAND
         }
