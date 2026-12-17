@@ -33,15 +33,16 @@ std::array<int, 2> ai::easyAI::chooseInsert(State &state) {
     return insert;
 }
 
-std::array<int, 2> ai::easyAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+std::array<int, 2> ai::easyAI::chooseMovement( State &state) {
     auto &board = state.getBoard();
+    auto &player = state.getPlayers()[state.getCurrentPlayer()];
+    auto position = player->getPosition();
     std::array<int, 2> mov;
+    std::vector<std::array<int, 2> > reachable=board.searchPath(position[0],position[1]);
     int movenumber;
     const auto &playground = std::move(board.getPlayground());
-    auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto treasure_index = player->getTreasureIndex();
     auto treasure_list = player->getTreasureList();
-    std::cout << "playground.size()" << std::endl;
     if (treasure_index < treasure_list.size()){
         for (std::array<int, 2> reach : reachable) {
             if (playground[reach[0]][reach[1]]->hasTreasure(treasure_list[treasure_index]) ) {

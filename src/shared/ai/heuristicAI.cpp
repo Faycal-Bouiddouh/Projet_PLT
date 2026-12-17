@@ -16,7 +16,6 @@ ai::heuristicAI::heuristicAI() {
 
 std::array<int, 2> ai::heuristicAI::chooseInsert(State &state) {
     int minDistance = std::numeric_limits<int>::max();
-    printf("%d",minDistance);
     int distance;
     int rotation;
     array<int, 2> insert;
@@ -64,19 +63,9 @@ std::array<int, 2> ai::heuristicAI::chooseInsert(State &state) {
     return insert;
 }
 
-std::array<int, 2> ai::heuristicAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+std::array<int, 2> ai::heuristicAI::chooseMovement(State &state) {
     auto player = state.getPlayers()[state.getCurrentPlayer()];
     auto position = player->getPosition();
-    if (bestMovement[0] != position[0] || bestMovement[1] != position[1] ) {  // to prevent the AI from getting stuck, it will move randomly if its best move is to stay on the same plate
-        return bestMovement;
-    }
-    std::array<int, 2> mov;
-    int movenumber;
-    std::random_device randomDevice; // seed
-    std::mt19937 generator(randomDevice()); //Mersenne Twister
-    std::uniform_int_distribution<int> distribution(0,reachable.size()-1);
-    movenumber = distribution(generator);
-    mov =reachable[movenumber];
-    return mov;
+    return bestMovement;
 }
 

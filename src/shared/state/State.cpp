@@ -59,11 +59,11 @@ void State::movePlayers(int i, int j) {
     for (auto &player : players) {
         std::array<int, 2> p = player->getPosition();
 
-        if (i == FIRST_LINE || i == LAST_LINE) {
+        if (i == 0 || i == 6) {
             // Shift players on column j
             if (p[1] == j) {
                 player->move(
-                    (p[0] + (i == FIRST_LINE ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE,
+                    (p[0] + (i == 0 ? 1 : 6)) % 7,
                     j
                 );
             }
@@ -72,7 +72,7 @@ void State::movePlayers(int i, int j) {
             if (p[0] == i) {
                 player->move(
                     i,
-                    (p[1] + (j == FIRST_COLUMN ? STEP_FORWARD : STEP_BACKWARD)) % BOARD_SIZE
+                    (p[1] + (j == 0 ? 1 : 6)) % 7
                 );
             }
         }

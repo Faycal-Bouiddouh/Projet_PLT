@@ -23,16 +23,10 @@ using namespace state;
 #define BOARD_SIZE 7
 #define FIRST_COLUMN 0
 #define FIRST_LINE 0
-#define SECOND_LINE 1
-#define SECOND_COLUMN 1
 #define THIRD_LINE 2
 #define THIRD_COLUMN 2
-#define FOURTH_LINE 3
-#define FOURTH_COLUMN 3
 #define FIFTH_LINE 4
 #define FIFTH_COLUMN 4
-#define SIXTH_LINE 5
-#define SIXTH_COLUMN 5
 #define LAST_COLUMN 6
 #define LAST_LINE 6
 
@@ -450,7 +444,7 @@ void Board::shuffle() {
 }
 
 
-std::array<std::array<std::unique_ptr<Plate>, 7>, 7> &Board::getPlayground() {
+std::array<std::array<std::unique_ptr<Plate>, BOARD_SIZE>, BOARD_SIZE> &Board::getPlayground() {
     return playground;
 }
 
