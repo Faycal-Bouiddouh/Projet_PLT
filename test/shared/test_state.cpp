@@ -237,3 +237,18 @@ BOOST_AUTO_TEST_CASE(Test_State_DealTreasures)
     BOOST_CHECK(distribues.size() == 24);
     BOOST_CHECK(distribues.count(Treasure::NONE) == 0);
 }
+
+BOOST_AUTO_TEST_CASE(Test_State_SetCurrentPlayer)
+{
+    std::mutex mutex;
+    State state(mutex);
+    ajouterJoueurs(state);
+
+    state.setCurrentPlayer(1);
+    BOOST_CHECK(state.getCurrentPlayer() == 1);
+    BOOST_CHECK(state.getPhase() == INSERT_PIECE);
+
+    state.advanceTurn();
+    state.advanceTurn();
+    BOOST_CHECK(state.getCurrentPlayer() == 0);
+}
