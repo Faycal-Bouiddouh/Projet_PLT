@@ -9,7 +9,7 @@ using namespace state;
 AI::AI() {
 }
 
-std::array<int,2> AI::chooseMovement (std::vector<std::array<int,2>> reachable, State & state) {
+std::array<int,2> AI::chooseMovement (State & state) {
     return {0,0};
 }
 std::array<int,2> AI::chooseInsert (State & state) {

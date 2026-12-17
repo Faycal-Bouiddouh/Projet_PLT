@@ -38,7 +38,7 @@ void client::Game::run() {
     state.getPlayers().clear();
     state.getPlayers().push_back(std::make_unique<Player>(0,0)); //Player0
     state.getPlayers().push_back(std::make_unique<Player>(6,6)); //Player1
-    std::array<int,2> Player_type={HUMAN,HARD};
+    std::array<int,2> Player_type={EASY,NORMAL};
     std::vector<std::unique_ptr<AI>> ai_list;
     for (auto type: Player_type) {
         if (type==HUMAN) {
@@ -181,7 +181,7 @@ void client::Game::run() {
             mov[1] = s[1] - '0';
         }
         else {
-            mov = ai_list[PlayerTurn]->chooseMovement(atteignables,state);
+            mov = ai_list[PlayerTurn]->chooseMovement(state);
         }
 
         if (state.verifyMovementValidity(mov[0], mov[1], atteignables)) {

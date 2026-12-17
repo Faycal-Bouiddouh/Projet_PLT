@@ -140,7 +140,7 @@ std::array<int, 2> ai::hardAI::chooseInsert(State &state) {
     return insert;
 }
 
-std::array<int, 2> ai::hardAI::chooseMovement(std::vector<std::array<int, 2> > reachable, State &state) {
+std::array<int, 2> ai::hardAI::chooseMovement(State &state) {
     return bestMovement;
 }
 
