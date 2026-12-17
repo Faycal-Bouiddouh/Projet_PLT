@@ -57,7 +57,7 @@ void Engine::exeAll () { //Should be way more reduced
             list_commands.clear();
         }
         else {
-            std::array<int, 2> mov_coord = entity_list[current_player]->chooseMovement(board.searchPath(player->getPosition()[0],player->getPosition()[1]),gamecore);
+            std::array<int, 2> mov_coord = entity_list[current_player]->chooseMovement(gamecore);
             std::cout << mov_coord[0] << mov_coord[1] << std::endl;
             moveCOMMAND(mov_coord[0],mov_coord[1],gamecore).exec();
             list_commands.clear();
