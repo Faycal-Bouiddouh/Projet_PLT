@@ -31,3 +31,25 @@ BOOST_AUTO_TEST_CASE(Test_Player_Move)
     player.move(2, 5);
     BOOST_CHECK(player.getPosition() == player.getStarting_position());
 }
+
+BOOST_AUTO_TEST_CASE(Test_Player_AdvanceTreasure)
+{
+    Player player;
+    player.setTreasureList({Treasure::DRAGON, Treasure::GHOST});
+    BOOST_CHECK(player.getCurrentTreasure() == Treasure::DRAGON);
+
+    player.advanceTreasure();
+    BOOST_CHECK(player.getTreasureIndex() == 1);
+    BOOST_CHECK(player.getCurrentTreasure() == Treasure::GHOST);
+
+    player.advanceTreasure();
+    BOOST_CHECK(player.getTreasureIndex() == 2);
+    BOOST_CHECK(player.getCurrentTreasure() == Treasure::NONE);
+
+    player.advanceTreasure();
+    BOOST_CHECK(player.getTreasureIndex() == 2);
+
+    player.setTreasureList({Treasure::BAT});
+    BOOST_CHECK(player.getTreasureIndex() == 0);
+    BOOST_CHECK(player.getCurrentTreasure() == Treasure::BAT);
+}
