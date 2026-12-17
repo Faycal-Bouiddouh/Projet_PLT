@@ -53,3 +53,25 @@ BOOST_AUTO_TEST_CASE(Test_Player_AdvanceTreasure)
     BOOST_CHECK(player.getTreasureIndex() == 0);
     BOOST_CHECK(player.getCurrentTreasure() == Treasure::BAT);
 }
+
+BOOST_AUTO_TEST_CASE(Test_Player_Clone)
+{
+    Player player(2, 5);
+    player.setTreasureList({Treasure::DRAGON, Treasure::GHOST});
+    player.advanceTreasure();
+    player.move(4, 1);
+
+    const std::unique_ptr<Player> copy = player.clone();
+
+    BOOST_REQUIRE(copy != nullptr);
+    BOOST_CHECK((copy->getPosition() == std::array<int, 2>{4, 1}));
+    BOOST_CHECK((copy->getStarting_position() == std::array<int, 2>{2, 5}));
+    BOOST_CHECK(copy->getTreasureIndex() == 1);
+    BOOST_CHECK(copy->getTreasureList() == player.getTreasureList());
+
+    copy->move(0, 0);
+    copy->advanceTreasure();
+
+    BOOST_CHECK((player.getPosition() == std::array<int, 2>{4, 1}));
+    BOOST_CHECK(player.getTreasureIndex() == 1);
+}
